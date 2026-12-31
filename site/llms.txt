@@ -6,6 +6,7 @@
 - [Product and prices](https://steinwall.dev/): Free Claude Code controls; Pro costs $9 monthly or $90 annually. Founder costs $5 monthly while subscribed, limited to 500 lifetime memberships. Availability is checked live.
 - [Install](https://steinwall.dev/install/): Claude Code, hook-free Codex Lite and local MCP setup; requirements and edition comparison.
 - [Documentation](https://steinwall.dev/docs/): budgets, action guards, loop detection, handoffs, commands and data flows. German guides are included.
+- [Skill scanner](https://steinwall.dev/scan/): free in-browser check for skills, hooks and MCP configs. Hosted MCP server: https://steinwall.dev/mcp (streamable HTTP, no sign-up; receives the text it checks and does not store it).
 
 ## Guides
 - [How to limit Claude Code costs](https://steinwall.dev/guides/limit-claude-code-costs/): Set a hard spending limit for Claude Code on the API, a monthly cap on a subscription, and a budget for scripted runs. Plus the habits that cut token use.

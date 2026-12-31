@@ -1,6 +1,7 @@
 // Serves the files bundled by build-site-worker.mjs with the same URLs as Workers static assets:
 // /docs/ serves docs/index.html, /agb serves agb.html, /agb.html and /docs redirect to those.
-import { files, headers, redirects } from "./data.js";
+import { files, headers, redirects } from "site-data";
+import { handleMcp } from "./mcp.ts";
 
 const bodies = new Map();
 const bodyOf = (path) => {
@@ -30,6 +31,7 @@ function route(path) {
 export default {
   fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname === "/mcp") return handleMcp(request);
     const h = new Headers(headers);
     if (request.method !== "GET" && request.method !== "HEAD") {
       h.set("Allow", "GET, HEAD");

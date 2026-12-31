@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const site = join(root, "site");
@@ -12,11 +13,19 @@ const TYPES = {
   ".txt": "text/plain; charset=utf-8", ".xml": "application/xml", ".svg": "image/svg+xml", ".png": "image/png",
 };
 
+const stubs = join(root, "scripts", "hosted", "node-stubs.ts");
+const shared = {
+  bundle: true, format: "esm", target: "es2022", minify: true, legalComments: "none", logLevel: "warning",
+  alias: { "node:fs": stubs, "node:os": stubs, "node:path": stubs }, define: { "process.env.STEINWALL_HOME": "undefined", SharedArrayBuffer: "ArrayBuffer" },
+};
+// The scanner page: site/scan.js is generated, but committed so the site also works as plain files.
+await build({ ...shared, entryPoints: [join(root, "scripts", "hosted", "scan-page.ts")], outfile: join(site, "scan.js") });
+
 const files = {};
 for (const entry of readdirSync(site, { recursive: true, withFileTypes: true })) {
   if (!entry.isFile() || entry.name.startsWith("_")) continue;
   const full = join(entry.parentPath, entry.name);
-  const type = TYPES[extname(entry.name)];
+  const type = full.includes(".well-known") ? "text/plain; charset=utf-8" : TYPES[extname(entry.name)];
   if (!type) throw new Error(`No content type for ${full}`);
   const body = readFileSync(full);
   files["/" + relative(site, full).replaceAll("\\", "/")] = {
@@ -35,5 +44,8 @@ const out = join(root, ".wrangler", "site-worker");
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "data.js"),
   `export const files = ${JSON.stringify(files)};\nexport const headers = ${JSON.stringify(headers)};\nexport const redirects = ${JSON.stringify(redirects)};\n`);
-writeFileSync(join(out, "index.js"), readFileSync(join(root, "scripts", "site-worker.js")));
+await build({
+  ...shared, entryPoints: [join(root, "scripts", "hosted", "site-worker.js")], outfile: join(out, "index.js"),
+  alias: { ...shared.alias, "site-data": join(out, "data.js") },
+});
 console.log(`site worker: ${Object.keys(files).length} files`);
