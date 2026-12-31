@@ -1,6 +1,7 @@
 # SteinWall backend: one Worker plus a D1 database. Deploy from this folder with `npx wrangler deploy`.
 # Secrets are set in the Cloudflare dashboard (Worker -> Settings -> Variables and Secrets) or with
-# `npx wrangler secret put <NAME>`: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, LICENSE_PRIVATE_JWK, RESEND_API_KEY.
+# `npx wrangler secret put <NAME>`: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, LICENSE_PRIVATE_JWK, RESEND_API_KEY,
+# RESEND_CONTACTS_API_KEY, RESEND_WEBHOOK_SECRET.
 name = "steinwall-api"
 main = "src/index.ts"
 compatibility_date = "2026-10-01"
@@ -20,6 +21,8 @@ database_id = "70b930dc-f7ff-4bbd-aab1-367ef815b72e"
 SITE_URL = "https://steinwall.dev"
 SITE_ORIGIN = "https://steinwall.dev"
 OWNER_EMAIL = "hello@steinwall.dev"
+NEWSLETTER_FROM = "SteinWall <hello@steinwall.dev>"
+RESEND_SEGMENT_ID = "8b48ef69-f599-4668-8ac0-461588946dab"
 STRIPE_PRICE_MONTHLY = "price_1Usk5N5ZUA4mF1DspQgCc2UK"
 STRIPE_PRICE_YEARLY = "price_1Usk5N5ZUA4mF1Ds42jsPHwI"
 STRIPE_PRICE_FOUNDER = "price_1Usk5O5ZUA4mF1DssKBGcgUb"
@@ -31,5 +34,6 @@ CHECKOUT_ENABLED = "on"
 enabled = true
 
 # Daily self-check at 06:00 UTC: mails OWNER_EMAIL only when something is wrong.
+# Every five minutes: background jobs (see scheduled() in src).
 [triggers]
-crons = ["0 6 * * *"]
+crons = ["0 6 * * *", "*/5 * * * *"]
