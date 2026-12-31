@@ -1,6 +1,10 @@
 // Minimal Stripe helpers without the SDK: webhook signature check and form-encoded API calls.
 
 const enc = new TextEncoder();
+export class StripeError extends Error {
+  status:number;
+  constructor(status:number){super('Stripe request failed ('+status+')');this.status=status;}
+}
 
 function hex(bytes: ArrayBuffer): string {
   return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -40,15 +44,15 @@ export function formEncode(obj: Record<string, unknown>, prefix = ""): string[] 
   return out;
 }
 
-export async function stripe<T>(secretKey: string, method: "GET" | "POST", path: string, params?: Record<string, unknown>): Promise<T> {
+export async function stripe<T>(secretKey: string, method: "GET" | "POST", path: string, params?: Record<string, unknown>, idempotencyKey?:string): Promise<T> {
   const body = params && method === "POST" ? formEncode(params).join("&") : undefined;
   const query = params && method === "GET" ? `?${formEncode(params).join("&")}` : "";
   const res = await fetch(`https://api.stripe.com/v1${path}${query}`, {
     method,
-    headers: { authorization: `Bearer ${secretKey}`, "content-type": "application/x-www-form-urlencoded" },
+    headers: { authorization: `Bearer ${secretKey}`, "content-type": "application/x-www-form-urlencoded",...(idempotencyKey?{'idempotency-key':idempotencyKey}:{}) },
     body,
   });
   const json = (await res.json()) as T & { error?: { message?: string } };
-  if (!res.ok) throw new Error(`stripe ${path}: ${json.error?.message ?? res.status}`);
+  if (!res.ok) throw new StripeError(res.status);
   return json;
 }

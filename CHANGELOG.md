@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- **Prices:** added Claude Fable 5.2, Opus 5.6 and Sonnet 5.6. Opus 5.6 was priced like the older Opus 5, so its costs, and with them the budget stop, were too high. The Sonnet 5.5 cache price is corrected as well.
+- **Fewer questions:** the first session no longer asks about the public savings counter.
+
 ## 0.1.1
 
 - **License:** SteinWall is now available under the [Functional Source License 1.1, MIT Future License](LICENSE) (`FSL-1.1-MIT`): use, change and share it for anything except a competing product; each version becomes MIT two years after its release.

@@ -1,0 +1,16 @@
+# Search discovery is independent of model-training permission.
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://steinwall.dev/sitemap.xml

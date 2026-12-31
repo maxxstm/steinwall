@@ -46,7 +46,7 @@ export async function verifyLicense(token: string, publicKey: CryptoKey): Promis
   if (parts.length !== 3 || parts[0] !== "SW1") return null;
   // A malformed key (bad base64, wrong signature length) throws in Workers' Web Crypto: treat it as invalid.
   try {
-    const ok = await crypto.subtle.verify({ name: "Ed25519" }, publicKey, fromB64url(parts[2]!), enc.encode(`${parts[0]}.${parts[1]}`));
+    const ok = await crypto.subtle.verify({ name: "Ed25519" }, publicKey, new Uint8Array(fromB64url(parts[2]!)), enc.encode(`${parts[0]}.${parts[1]}`));
     if (!ok) return null;
     return JSON.parse(new TextDecoder().decode(fromB64url(parts[1]!))) as LicensePayload;
   } catch {

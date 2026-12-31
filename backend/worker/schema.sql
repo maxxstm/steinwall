@@ -55,3 +55,35 @@ create table if not exists errors (
   route text not null,
   message text not null
 );
+
+-- 2026-10-27: founder reservations, purchase and refund bookkeeping, contract proof, newsletter, site statistics.
+create table if not exists founder_reservations (
+  id text primary key, session_id text unique, state text not null default 'creating',
+  expires_at integer not null, request_json text, created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+create table if not exists savings_seed (id text primary key, usd real not null, provenance text not null, through_day text not null);
+create table if not exists savings_consents (install_id text primary key, secret_hash text not null, version text not null, consented_at text not null, revoked_at text);
+create table if not exists newsletter (
+  email text primary key, state text not null default 'pending', version text not null,
+  requested_at text not null, confirmed_at text, unsubscribed_at text,
+  confirm_hash text, confirm_expires integer, unsubscribe_hash text, contact_synced integer not null default 0
+);
+create table if not exists newsletter_events (id integer primary key, day text not null, kind text not null);
+create table if not exists newsletter_consents (id integer primary key, email text not null, action text not null, version text not null, at text not null);
+create table if not exists analytics_daily (
+  day text not null, event text not null, page text not null, source text not null, tool text not null, method text not null, n integer not null default 0,
+  primary key (day, event, page, source, tool, method)
+);
+create table if not exists rate_limits (bucket text primary key, n integer not null, expires integer not null);
+create table if not exists purchase_payments (invoice text primary key, customer text not null, subscription text, charge text, refunded integer not null default 0);
+create table if not exists referral_rewards (
+  customer text primary key, referred_license text unique not null, referrer_id text not null,
+  invoice text unique not null, days integer not null default 14, revoked_at text
+);
+create table if not exists refunded_invoices (invoice text primary key, at text not null);
+create table if not exists provider_events (id text primary key, at text not null);
+create table if not exists contract_snapshots (license_id text primary key, version text not null, copy text not null);
+create table if not exists withdrawals (
+  id text primary key, name text not null, email text not null, contract text not null,
+  received_at text not null, confirmation_emailed_at text, owner_emailed_at text
+);

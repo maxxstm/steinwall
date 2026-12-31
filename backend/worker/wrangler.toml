@@ -15,15 +15,16 @@ binding = "DB"
 database_name = "steinwall"
 database_id = "70b930dc-f7ff-4bbd-aab1-367ef815b72e"
 
-# Not secret: Stripe price ids (test mode) and the website the buyer returns to.
-# Switch to the live price ids at launch.
+# Not secret: Stripe price ids (live mode) and the website the buyer returns to.
 [vars]
 SITE_URL = "https://steinwall.dev"
 SITE_ORIGIN = "https://steinwall.dev"
 OWNER_EMAIL = "hello@steinwall.dev"
-STRIPE_PRICE_MONTHLY = "price_1UT6ZC6zEkNTIBlA0GvV7bN0"
-STRIPE_PRICE_YEARLY = "price_1UT6ZE6zEkNTIBlANZKmoPyt"
-STRIPE_PRICE_FOUNDER = "price_1UT6ZG6zEkNTIBlAN99S4SVh"
+STRIPE_PRICE_MONTHLY = "price_1Usk5N5ZUA4mF1DspQgCc2UK"
+STRIPE_PRICE_YEARLY = "price_1Usk5N5ZUA4mF1Ds42jsPHwI"
+STRIPE_PRICE_FOUNDER = "price_1Usk5O5ZUA4mF1DssKBGcgUb"
+# Live keys sell only while this is "on".
+CHECKOUT_ENABLED = "on"
 
 # Logs in the Cloudflare dashboard (Workers -> steinwall-api -> Logs).
 [observability]

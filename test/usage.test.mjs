@@ -17,7 +17,8 @@ const u = (o) => ({ input: 0, output: 0, cacheWrite5m: 0, cacheWrite1h: 0, cache
 
 test("pricing: list prices, cache multipliers, prefixes, fast mode", () => {
   close(costUsd("claude-opus-5-5", u({ input: 1e6, output: 1e6 })), 24);
-  close(costUsd("claude-sonnet-5-5", u({ cacheWrite5m: 1e6, cacheWrite1h: 1e6, cacheRead: 1e6 })), 2.5 + 4 + 0.2);
+  close(costUsd("claude-sonnet-5-5", u({ cacheWrite5m: 1e6, cacheWrite1h: 1e6, cacheRead: 1e6 })), 2.5 + 4 + 0.1);
+  close(costUsd("claude-opus-5-6", u({ input: 1e6, cacheRead: 1e6, output: 1e6 })), 24.2);
   close(costUsd("claude-haiku-4-5-20251001", u({ input: 1e6 })), 1);
   close(costUsd("us.anthropic.claude-sonnet-4-5-20250929-v1:0", u({ output: 1e6 })), 15);
   close(costUsd("claude-opus-5-5", u({ output: 1e6 }), { fast: true }), 40);

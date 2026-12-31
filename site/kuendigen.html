@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verträge hier kündigen – SteinWall</title>
+<meta name="robots" content="noindex,follow">
 <link rel="stylesheet" href="style.css">
 <script src="config.js"></script>
-</head>
-<body>
-<header><a href="./">SteinWall</a></header>
-<main>
+<script defer src="/app.js"></script><script defer src="/depth.js"></script><link rel="stylesheet" href="/refined.css"><script defer src="/experience.js"></script></head>
+<body class="interior"><canvas id="depth-scene" aria-hidden="true"></canvas>
+<a class="skip-link button" href="#main">Skip to content</a><header class="site-header"><nav class="nav wrap" aria-label="Main"><a class="brand" href="/" aria-label="SteinWall home"><img src="/assets/wordmark.png" width="620" height="104" alt="SteinWall"><img class="compact" src="/assets/mark.png" width="160" height="76" alt="SteinWall"></a><div class="nav-links" id="nav-links"><a href="/#how-it-works">Product</a><a href="/#pricing">Pricing</a><a href="/docs/">Docs</a></div><a class="button" href="/install/">Install</a><button class="menu-toggle" aria-label="Open menu" aria-controls="nav-links" aria-expanded="false">☰</button></nav></header>
+<main id="main">
   <h1>Verträge hier kündigen</h1>
   <p class="lead">Kündige dein SteinWall-Pro-Abo ohne Anmeldung. Du bekommst sofort eine Bestätigung per E-Mail. <span class="note">(Cancel your SteinWall Pro subscription without logging in. You get a confirmation by email right away.)</span></p>
 
@@ -23,8 +24,10 @@
     <label>E-Mail-Adresse, mit der du gekauft hast (für die Bestätigung) <input type="email" name="email" required autocomplete="email"></label>
     <label>Lizenzschlüssel (optional, falls du mit einer anderen Adresse gekauft hast) <input name="key" placeholder="SW1...." autocomplete="off" spellcheck="false"></label>
     <label>Kündigungszeitpunkt
-      <select name="when" disabled><option>Zum nächstmöglichen Zeitpunkt (Ende des bezahlten Zeitraums)</option></select>
+      <select name="when"><option value="earliest">Zum nächstmöglichen Zeitpunkt</option><option value="date">Zu einem bestimmten Datum</option></select>
     </label>
+    <label id="date-label" hidden>Gewünschtes Vertragsende <input name="date" type="date"></label>
+    <p class="note">Bei ordentlicher Kündigung gelten die vereinbarten Fristen. Eine abweichende gewünschte Beendigung oder außerordentliche Kündigung prüfen wir gesondert.</p>
     <p><button type="submit">Jetzt kündigen</button></p>
   </form>
 
@@ -36,19 +39,20 @@
   </div>
   <p class="note" id="status"></p>
 </main>
-<footer><a href="manage.html">Lizenz verwalten</a><a href="kuendigen.html">Verträge hier kündigen</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a></footer>
+<footer class="site-footer"><div class="wrap"><nav class="footer-links" aria-label="Footer"><a href="/install/">Installation</a><a href="/docs/">Documentation</a><a href="/license.html">License & billing</a><a href="mailto:hello@steinwall.dev">Support</a><button class="text-button" id="motion-toggle" aria-pressed="false">Reduce motion</button></nav><div class="footer-bottom"><span>© 2026 SteinWall</span><span><a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Privacy</a> · <a href="/agb.html">Terms</a> · <a href="/widerruf.html">Vertrag widerrufen</a> · <a href="/kuendigen.html">Verträge hier kündigen</a></span></div></div></footer>
 <script>
 (() => {
   const cfg = window.STEINWALL || {};
   const form = document.getElementById("form");
   const status = document.getElementById("status");
   const reason = document.getElementById("reason-label");
+  form.when.onchange = () => { document.getElementById('date-label').hidden = form.when.value !== 'date'; form.date.required = form.when.value === 'date'; };
   form.querySelectorAll("input[name=kind]").forEach((r) => (r.onchange = () => (reason.hidden = form.kind.value !== "extraordinary")));
   form.onsubmit = async (e) => {
     e.preventDefault();
     form.querySelector("button").disabled = true;
     status.textContent = "Wird gesendet…";
-    const body = { email: form.email.value, kind: form.kind.value, reason: form.reason.value, key: form.key.value.trim() };
+    const body = { email: form.email.value, kind: form.kind.value, reason: form.reason.value, key: form.key.value.trim(), when:form.when.value, date:form.date.value };
     const r = await fetch(cfg.apiUrl + "/cancel", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
     if (!r || !r.ok) {
       status.textContent = r && r.status === 400 ? "Bitte prüfe die E-Mail-Adresse." : "Das hat nicht geklappt. Bitte versuche es gleich noch einmal oder schreibe an hello@steinwall.dev.";
@@ -57,12 +61,12 @@
     }
     const d = await r.json();
     const at = new Date(d.receivedAt).toLocaleString("de-DE", { timeZone: "Europe/Berlin", dateStyle: "long", timeStyle: "short" });
-    document.getElementById("done-text").textContent = `Eingang: ${at} (Europe/Berlin) · ${body.email} · ${d.kind === "ordinary" ? "ordentliche Kündigung zum nächstmöglichen Zeitpunkt" : "außerordentliche Kündigung"}`;
+    document.getElementById("done-text").textContent = `Eingang: ${at} (Europe/Berlin) · ${body.email} · ${d.kind === "ordinary" ? "ordentliche Kündigung" : "außerordentliche Kündigung"}${body.when==='date'?' · Gewünschtes Ende: '+body.date:' zum nächstmöglichen Zeitpunkt'}`;
     const list = document.getElementById("done-list");
     if (d.contracts.length) {
       for (const c of d.contracts) {
         const li = document.createElement("li");
-        li.textContent = `SteinWall Pro (${c.plan}) endet zum ${new Date(c.endsAt).toLocaleDateString("de-DE", { dateStyle: "long" })}. Bis dahin bleibt Pro aktiv, es wird nichts mehr abgebucht.`;
+        li.textContent = c.reviewRequired ? `SteinWall Pro (${c.plan}): Kündigung eingegangen, nächste Verlängerung deaktiviert. Wir bestätigen den gewünschten beziehungsweise vertraglich zulässigen Beendigungszeitpunkt gesondert. Etwaige anteilige Erstattungen bleiben unberührt.` : `SteinWall Pro (${c.plan}) endet zum ${new Date(c.endsAt).toLocaleDateString("de-DE", { dateStyle: "long" })}. Bis dahin bleibt Pro aktiv, es wird nichts mehr abgebucht.`;
         list.appendChild(li);
       }
     } else {

@@ -12,7 +12,7 @@ import { checkToolCall } from "../../core/guard/index.js";
 import { type Agent, nearLimit, readHandoff, writeAutoSection } from "../../core/handoff.js";
 import { parsePatch, patchText } from "../../core/guard/patch.js";
 import { installCliLauncher } from "./launcher.js";
-import { backgroundTasks, telemetryQuestionOnce } from "./background.js";
+import { backgroundTasks } from "./background.js";
 import { isPro } from "../../core/license.js";
 import { checkCustomRules } from "../../core/rules.js";
 import { contextAdvice, contextLevel, costCoach, crossToolHint, isScout, otherAgentWithSteinwall, readTextSafe, routingHint, routingSavings, trimOutput, trimSavings } from "../../core/pro.js";
@@ -290,7 +290,7 @@ function sessionStart(input: HookInput, cfg: Config, lang: Language, session: Se
   const ext = cfg.scanner.enabled ? safe(() => checkExtensions(input.cwd, cfg.scanner)) : null;
   // Licensing and opt-in telemetry run in the background so they never delay the session.
   safe(() => backgroundTasks(cfg));
-  const systemMessage = [budgetNote?.systemMessage, summary, trial, flaggedUserMessage(ext?.flagged, lang), safe(() => telemetryQuestionOnce(cfg, lang))].filter(Boolean).join("\n");
+  const systemMessage = [budgetNote?.systemMessage, summary, trial, flaggedUserMessage(ext?.flagged, lang)].filter(Boolean).join("\n");
   const note = systemMessage ? { systemMessage } : null;
 
   const contexts: string[] = [];

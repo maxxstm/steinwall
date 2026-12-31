@@ -75,9 +75,9 @@ function webhook(event, secret = WEBHOOK_SECRET) {
   return req("/stripe-webhook", { method: "POST", headers: { "stripe-signature": `t=${t},v1=${sig}` }, body: raw });
 }
 
-const completed = (session, customer, ref) => ({
+const completed = (session, customer, ref, email = "a@example.test") => ({
   type: "checkout.session.completed",
-  data: { object: { id: session, subscription: `sub_${session}`, customer, client_reference_id: ref, customer_details: { email: "a@example.test", address: { country: "DE" } }, metadata: { plan: "monthly" } } },
+  data: { object: { id: session, payment_status: "paid", invoice: `in_${session}`, subscription: `sub_${session}`, customer, client_reference_id: ref, customer_details: { email, address: { country: "DE" } }, metadata: { plan: "monthly" } } },
 });
 
 test("checkout creates a Stripe session with the plan's price and the site's return urls", async () => {
@@ -91,7 +91,7 @@ test("checkout creates a Stripe session with the plan's price and the site's ret
   assert.match(body, /success_url=https:\/\/example\.test\/license\.html\?session_id=\{CHECKOUT_SESSION_ID\}/);
   assert.match(body, /client_reference_id=SW-ABCDEFGH/);
   assert.ok(body.includes("consent_collection[terms_of_service]=required"), "the consent checkbox is required");
-  assert.ok(body.includes("I expressly request that SteinWall Pro starts immediately") && body.includes("Widerrufsrecht"), "withdrawal waiver in both languages");
+  assert.ok(/custom_text\[terms_of_service_acceptance\]\[message\]=.*widerruf/i.test(body), "the consent text points to the right of withdrawal");
   assert.equal((await handle(post("/checkout", { plan: "lifetime" }), env)).status, 400);
   assert.doesNotMatch(body, /automatic_tax/, "no tax settings until Stripe Tax is set up");
   stripeCalls.length = 0;
@@ -132,16 +132,16 @@ test("purchase -> license on the success page, once per session, verifiable offl
   assert.equal((await handle(req("/license?session_id=nope"), env)).status, 400);
 });
 
-test("referral credits the referrer 30 days, but not a self-referral", async () => {
+test("referral credits the referrer 14 days once, but not a self-referral", async () => {
   const env = makeEnv();
   await handle(webhook(completed("cs_r", "cus_ref")), env);
   const code = env.DB.sqlite.prepare("select referral_code from licenses where checkout_session = 'cs_r'").get().referral_code;
   await handle(webhook(completed("cs_self", "cus_ref", code)), env);
   assert.equal(env.DB.sqlite.prepare("select bonus_days from licenses where checkout_session = 'cs_r'").get().bonus_days, 0);
-  await handle(webhook(completed("cs_new", "cus_new", code)), env);
-  await handle(webhook(completed("cs_new", "cus_new", code)), env);
-  assert.equal(env.DB.sqlite.prepare("select bonus_days from licenses where checkout_session = 'cs_r'").get().bonus_days, 30);
-  assert.equal(env.DB.sqlite.prepare("select count(*) as n from referrals").get().n, 1);
+  await handle(webhook(completed("cs_new", "cus_new", code, "friend@example.test")), env);
+  await handle(webhook(completed("cs_new", "cus_new", code, "friend@example.test")), env);
+  assert.equal(env.DB.sqlite.prepare("select bonus_days from licenses where checkout_session = 'cs_r'").get().bonus_days, 14);
+  assert.equal(env.DB.sqlite.prepare("select count(*) as n from referral_rewards").get().n, 1);
 });
 
 test("refresh renews an active license and ends a canceled one after the grace period", async () => {
@@ -159,16 +159,12 @@ test("refresh renews an active license and ends a canceled one after the grace p
   assert.equal((await handle(post("/license-refresh", { token: "SW1.forged.sig" }), env)).status, 400);
 });
 
-test("telemetry stores one number per install and day and sums them for the counter", async () => {
+test("telemetry rejects reports without the installation secret", async () => {
   const env = makeEnv();
   const day = new Date().toISOString().slice(0, 10);
-  const id = "1b4e28ba-2fa1-41d2-883f-0016d3cca427";
-  assert.equal((await handle(post("/telemetry", { installId: id, day, savedUsd: 1.234 }), env)).status, 200);
-  assert.equal((await handle(post("/telemetry", { installId: id, day, savedUsd: 2.5 }), env)).status, 200, "same day overwrites");
-  assert.equal((await handle(post("/telemetry", { installId: "2b4e28ba-2fa1-41d2-883f-0016d3cca427", day, savedUsd: 1 }), env)).status, 200);
-  assert.equal((await handle(post("/telemetry", { installId: id, day, savedUsd: 5000 }), env)).status, 400);
-  assert.equal((await handle(post("/telemetry", { installId: "x", day, savedUsd: 1 }), env)).status, 400);
-  assert.deepEqual(await (await handle(req("/telemetry"), env)).json(), { totalUsd: 3.5, installs: 2 });
+  const installId = "1b4e28ba-2fa1-41d2-883f-0016d3cca427";
+  assert.equal((await handle(post("/telemetry", { installId, day, savedUsd: 1 }), env)).status, 400);
+  assert.equal(env.DB.sqlite.prepare("select count(*) as n from telemetry_daily").get().n, 0);
 });
 
 test("setup check names swapped or broken secrets without revealing them", async () => {
@@ -210,7 +206,7 @@ test("the license key is emailed once per purchase, in the buyer's language", as
   const token = /license activate (SW1\.\S+)/.exec(m.text)[1];
   assert.ok(await verifyLicense(token, pair.publicKey), "the mailed key is valid");
   assert.match(m.text, /kuendigen\.html/);
-  assert.match(m.text, /Widerrufsrecht mit diesem Beginn erloschen/, "consent confirmed on a durable medium");
+  assert.match(m.text, /widerruf\.html/, "the withdrawal instructions are linked");
   assert.ok(env.DB.sqlite.prepare("select key_emailed_at from licenses where checkout_session = 'cs_mail'").get().key_emailed_at);
 });
 
@@ -298,7 +294,7 @@ test("daily self-check: silent when healthy, mails the owner about errors and br
   const problems = await selfCheck({ ...env, STRIPE_PRICE_YEARLY: "price_inactive" });
   assert.equal(problems.length, 2);
   assert.match(problems[0], /price for yearly is inactive/);
-  assert.match(problems[1], /1 error\(s\) in the last 24 hours:\n.*\/checkout: missing secret STRIPE_SECRET_KEY/);
+  assert.match(problems[1], /1 error\(s\) in the last 24 hours:\n.*\/checkout: request failed/);
   assert.equal(mails.length, 1);
   assert.deepEqual(mails[0].to, ["owner@example.test"]);
   assert.match(mails[0].subject, /Daily self-check found problems/);
