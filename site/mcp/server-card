@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "dev.steinwall/scanner",
+  "version": "1.0.0",
+  "title": "SteinWall Scanner",
+  "description": "Check skills, plugins, MCP configs and shell commands for malicious patterns before you run them.",
+  "websiteUrl": "https://steinwall.dev/scan/",
+  "repository": {
+    "url": "https://github.com/maxxstm/steinwall",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://steinwall.dev/assets/mark.png",
+      "mimeType": "image/png"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://steinwall.dev/mcp",
+      "supportedProtocolVersions": [
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26"
+      ]
+    }
+  ]
+}

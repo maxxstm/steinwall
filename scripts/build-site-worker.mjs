@@ -13,6 +13,11 @@ const TYPES = {
   ".txt": "text/plain; charset=utf-8", ".xml": "application/xml", ".svg": "image/svg+xml", ".png": "image/png",
 };
 
+// Discovery files whose type does not follow from the extension.
+const SPECIAL = {
+  "mcp-registry-auth": "text/plain; charset=utf-8", "ai-catalog.json": "application/ai-catalog+json", "server-card": "application/mcp-server-card+json",
+};
+
 const stubs = join(root, "scripts", "hosted", "node-stubs.ts");
 const shared = {
   bundle: true, format: "esm", target: "es2022", minify: true, legalComments: "none", logLevel: "warning",
@@ -25,7 +30,7 @@ const files = {};
 for (const entry of readdirSync(site, { recursive: true, withFileTypes: true })) {
   if (!entry.isFile() || entry.name.startsWith("_")) continue;
   const full = join(entry.parentPath, entry.name);
-  const type = full.includes(".well-known") ? "text/plain; charset=utf-8" : TYPES[extname(entry.name)];
+  const type = SPECIAL[entry.name] ?? TYPES[extname(entry.name)];
   if (!type) throw new Error(`No content type for ${full}`);
   const body = readFileSync(full);
   files["/" + relative(site, full).replaceAll("\\", "/")] = {

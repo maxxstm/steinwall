@@ -1,0 +1,26 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "SteinWall"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:steinwall.dev:scanner:mcp",
+      "displayName": "SteinWall Scanner",
+      "type": "application/mcp-server-card+json",
+      "url": "https://steinwall.dev/mcp/server-card",
+      "description": "Check skills, plugins, MCP configs and shell commands for malicious patterns before you run them.",
+      "tags": [
+        "mcp",
+        "security",
+        "claude-code",
+        "skills"
+      ],
+      "representativeQueries": [
+        "check a Claude skill for prompt injection",
+        "is this shell command dangerous",
+        "scan an MCP config for malicious packages"
+      ]
+    }
+  ]
+}
