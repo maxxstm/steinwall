@@ -7,6 +7,11 @@
 - [Install](https://steinwall.dev/install/): Claude Code, hook-free Codex Lite and local MCP setup; requirements and edition comparison.
 - [Documentation](https://steinwall.dev/docs/): budgets, action guards, loop detection, handoffs, commands and data flows. German guides are included.
 
+## Guides
+- [How to limit Claude Code costs](https://steinwall.dev/guides/limit-claude-code-costs/): Set a hard spending limit for Claude Code on the API, a monthly cap on a subscription, and a budget for scripted runs. Plus the habits that cut token use.
+- [How to stop Claude Code repeating a failing command](https://steinwall.dev/guides/stop-claude-code-loops/): Why Claude Code repeats the same failing command, how to break out by hand, and a small hook that blocks an identical call after three failures.
+- [How to block dangerous commands in Claude Code](https://steinwall.dev/guides/block-dangerous-commands/): Stop Claude Code from running rm -rf, git reset --hard, force pushes and DROP TABLE. A copy-paste PreToolUse hook, a test for it, and its limits.
+
 ## Availability and limits
 Claude Code supports automatic controls. Codex Lite runs when asked and cannot block commands, enforce budgets or prepare automatic handoffs. MCP provides local read-only reports and scanner access. A clean scan is not a security guarantee. The five-day Pro trial requires no card and does not convert automatically.
 
