@@ -134,12 +134,12 @@ test("trial end: one notice on the last day, one after it, with measured Pro sav
   const trial = (days) => ({ pro: true, reason: "trial", trialDaysLeft: days });
   assert.equal(trialNoticeOnce("en", now, { pro: true, reason: "license", trialDaysLeft: 0 }), null);
   assert.equal(trialNoticeOnce("en", now, trial(2)), null);
-  assert.equal(trialNoticeOnce("en", now, trial(1)), "SteinWall Pro: your trial ends tomorrow. Keep Pro: steinwall license");
+  assert.equal(trialNoticeOnce("en", now, trial(1)), "SteinWall Pro: your trial ends tomorrow. Keep Pro from $5/month: https://steinwall.dev/#pricing");
   assert.equal(trialNoticeOnce("en", now, trial(1)), null, "only once");
   updateDay(localDay(now), (d) => {
     d.savings.bySource = { ...(d.savings.bySource ?? {}), routing: 1.5 };
   });
   const ended = trialNoticeOnce("de", now, { pro: false, reason: "none", trialDaysLeft: 0 });
-  assert.match(ended, /Testphase ist vorbei\. Pro hat darin ≈ 1,50 \$ zusätzlich gespart\..*bleiben kostenlos\. Pro: 9 \$\/Monat/);
+  assert.match(ended, /Testphase ist vorbei\. Pro hat darin ≈ 1,50 \$ zusätzlich gespart\..*bleiben kostenlos\. Pro ab 5 \$\/Monat: https:\/\/steinwall\.dev\/#pricing/);
   assert.equal(trialNoticeOnce("de", now, { pro: false, reason: "none", trialDaysLeft: 0 }), null, "only once");
 });

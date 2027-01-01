@@ -22,7 +22,7 @@ import { runBackground } from "./adapters/claude-code/background.js";
 import { runMcpServer } from "./mcp/server.js";
 import { openFile, writeDashboard } from "./core/dashboard.js";
 import { writeCard } from "./core/card.js";
-import { activateLicense, deactivateLicense, portalUrl, proStatus, refreshLicense } from "./core/license.js";
+import { activateLicense, BUY_URL, deactivateLicense, portalUrl, proStatus, refreshLicense } from "./core/license.js";
 const de = (lang, deText, enText) => (lang === "de" ? deText : enText);
 function version() {
     return readJson(join(pluginRoot(), "package.json"), {}).version ?? "?";
@@ -46,7 +46,7 @@ async function licenseAsync(args, cfg, lang) {
         const p = activateLicense(value);
         console.log(de(lang, `Pro aktiviert, bezahlt bis ${p.exp.slice(0, 10)}.`, `Pro activated, paid until ${p.exp.slice(0, 10)}.`));
         if (p.ref)
-            console.log(de(lang, `Dein Empfehlungscode: ${p.ref} (1 Monat Pro gratis pro geworbenem Pro-Nutzer)`, `Your referral code: ${p.ref} (1 free month of Pro per referred Pro user)`));
+            console.log(de(lang, `Dein Empfehlungscode: ${p.ref} (14 Tage Pro zusätzlich pro geworbenem Pro-Nutzer)`, `Your referral code: ${p.ref} (14 extra days of Pro per referred Pro user)`));
         return 0;
     }
     if (sub === "refresh") {
@@ -67,6 +67,11 @@ async function licenseAsync(args, cfg, lang) {
         return 0;
     }
     console.log(proLine(lang));
+    const reason = proStatus().reason;
+    if (reason === "trial" || reason === "none") {
+        console.log(de(lang, `Pro kaufen (ab 5 $/Monat): ${BUY_URL}`, `Buy Pro (from $5/month): ${BUY_URL}`));
+        console.log(de(lang, "Danach in Claude Code: /steinwall:license activate <Schlüssel>", "Then, in Claude Code: /steinwall:license activate <key>"));
+    }
     return 0;
 }
 function license(args, cfg, lang) {
@@ -88,7 +93,7 @@ function telemetry(choice, cfg, lang) {
 }
 function dashboard(args, _cfg, lang) {
     if (!proStatus().pro) {
-        console.log(de(lang, "Das Dashboard mit Verlauf ist eine Pro-Funktion. Testphase oder Lizenz: steinwall license", "The dashboard with history is a Pro feature. Trial or license: steinwall license"));
+        console.log(de(lang, "Das Dashboard mit Verlauf ist eine Pro-Funktion. Pro ab 5 $/Monat: " + BUY_URL, "The dashboard with history is a Pro feature. Pro from $5/month: " + BUY_URL));
         return 0;
     }
     const days = Number(args[args.indexOf("--days") + 1]) || 30;

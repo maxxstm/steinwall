@@ -10,7 +10,7 @@ import { loadRateLimits } from "./handoff.js";
 import { money, percent } from "./i18n.js";
 import { stateDir } from "./paths.js";
 import { loadDay, monthCost, type DayUsage } from "./usage.js";
-import { proStatus } from "./license.js";
+import { BUY_URL, proStatus } from "./license.js";
 
 const HOUR = 3600 * 1000;
 const limitValueFile = () => join(stateDir(), "limit-value.json");
@@ -122,8 +122,8 @@ export function upgradeLine(lang: Language, date: string, status = proStatus()):
       : `Pro trial (${status.trialDaysLeft} day(s) left): Pro has saved an extra ≈ ${money(lang, proSaved)} so far.`;
   }
   return lang === "de"
-    ? `In deiner Testphase hat Pro ≈ ${money(lang, proSaved)} zusätzlich gespart. Pro: 9 $/Monat – steinwall license`
-    : `During your trial, Pro saved an extra ≈ ${money(lang, proSaved)}. Pro: $9/month – steinwall license`;
+    ? `In deiner Testphase hat Pro ≈ ${money(lang, proSaved)} zusätzlich gespart. Pro ab 5 $/Monat: ${BUY_URL}`
+    : `During your trial, Pro saved an extra ≈ ${money(lang, proSaved)}. Pro from $5/month: ${BUY_URL}`;
 }
 
 /** One line about a past day for the first session of a new day, or null if there is nothing to say. */
@@ -157,20 +157,20 @@ export function trialNoticeOnce(lang: Language, now = new Date(), status = proSt
     writeJson(trialNoticeFile(), { ...shown, ending: true });
     if (amount) {
       return de
-        ? `SteinWall Pro: Die Testphase endet morgen. Pro hat bisher ≈ ${amount} zusätzlich gespart (günstigere Subagenten, gekürzte Ausgaben). Pro behalten: steinwall license`
-        : `SteinWall Pro: your trial ends tomorrow. Pro has saved an extra ≈ ${amount} so far (cheaper subagents, trimmed output). Keep Pro: steinwall license`;
+        ? `SteinWall Pro: Die Testphase endet morgen. Pro hat bisher ≈ ${amount} zusätzlich gespart (günstigere Subagenten, gekürzte Ausgaben). Pro behalten, ab 5 $/Monat: ${BUY_URL}`
+        : `SteinWall Pro: your trial ends tomorrow. Pro has saved an extra ≈ ${amount} so far (cheaper subagents, trimmed output). Keep Pro from $5/month: ${BUY_URL}`;
     }
-    return de ? "SteinWall Pro: Die Testphase endet morgen. Pro behalten: steinwall license" : "SteinWall Pro: your trial ends tomorrow. Keep Pro: steinwall license";
+    return de ? `SteinWall Pro: Die Testphase endet morgen. Pro behalten, ab 5 $/Monat: ${BUY_URL}` : `SteinWall Pro: your trial ends tomorrow. Keep Pro from $5/month: ${BUY_URL}`;
   }
   if (status.reason === "none" && !shown.ended) {
     writeJson(trialNoticeFile(), { ending: true, ended: true });
     const free = de ? "Kostenbremse, Aktionsschutz, Schleifen-Rettung und Scanner bleiben kostenlos." : "Cost brake, action guard, loop rescue and the scanner stay free.";
     if (amount) {
       return de
-        ? `SteinWall Pro: Die Testphase ist vorbei. Pro hat darin ≈ ${amount} zusätzlich gespart. ${free} Pro: 9 $/Monat – steinwall license`
-        : `SteinWall Pro: your trial has ended. Pro saved an extra ≈ ${amount} during it. ${free} Pro: $9/month – steinwall license`;
+        ? `SteinWall Pro: Die Testphase ist vorbei. Pro hat darin ≈ ${amount} zusätzlich gespart. ${free} Pro ab 5 $/Monat: ${BUY_URL}`
+        : `SteinWall Pro: your trial has ended. Pro saved an extra ≈ ${amount} during it. ${free} Pro from $5/month: ${BUY_URL}`;
     }
-    return de ? `SteinWall Pro: Die Testphase ist vorbei. ${free} Details: steinwall license` : `SteinWall Pro: your trial has ended. ${free} Details: steinwall license`;
+    return de ? `SteinWall Pro: Die Testphase ist vorbei. ${free} Pro ab 5 $/Monat: ${BUY_URL}` : `SteinWall Pro: your trial has ended. ${free} Pro from $5/month: ${BUY_URL}`;
   }
   return null;
 }

@@ -1,6 +1,6 @@
 {
   "name": "steinwall-briefing",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Daily cost briefing for Codex: what today cost at API list prices, how much of the 5-hour and weekly limits is used, and which stuck loops and risky commands an automatic guard would have caught. Also scans skills, plugins and MCP servers for malicious patterns before you install them. Read-only, runs locally.",
   "author": {
     "name": "Maximilian Steinmetz",

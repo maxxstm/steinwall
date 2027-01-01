@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- Upgrade hints and `/steinwall:license` now show where to buy Pro and how to activate it. Before, they named a shell command that plugin users don't have.
+- The referral reward is stated correctly: 14 extra days of Pro.
+
 ## 0.1.2
 
 - **Prices:** added Claude Fable 5.2, Opus 5.6 and Sonnet 5.6. Opus 5.6 was priced like the older Opus 5, so its costs, and with them the budget stop, were too high. The Sonnet 5.5 cache price is corrected as well.

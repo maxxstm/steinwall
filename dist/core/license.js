@@ -11,6 +11,8 @@ import { readJson, writeJson } from "./fsutil.js";
 import { stateDir } from "./paths.js";
 import { LICENSE_PUBLIC_KEY_SPKI } from "./license-key.js";
 export const TRIAL_DAYS = 5;
+/** Where Pro is sold. Plugin users have no `steinwall` command in their shell, so hints carry the address. */
+export const BUY_URL = "https://steinwall.dev/#pricing";
 const DAY = 24 * 3600 * 1000;
 /** Pro keeps working this long past the paid period if the refresh cannot reach the server. */
 const GRACE_DAYS = 7;
