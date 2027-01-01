@@ -92,6 +92,12 @@ Pro costs $9/month or $90/year, with a 5-day trial from the first start. The fir
 
 The report shows Pro savings separately. The only upgrade hint sits under the savings in the report and quotes what Pro actually saved during your trial. There are no pop-ups.
 
+## Free tools and guides
+
+- [Claude Code cost calculator](https://steinwall.dev/calculator/): what a session costs per model, with cache reads and breaks.
+- [Skill scanner](https://steinwall.dev/scan/): check a skill, hook or MCP config in the browser.
+- [Guides](https://steinwall.dev/guides/): limit costs, handle usage limits, stop loops, block dangerous commands, check MCP servers.
+
 ## Telemetry (opt-in)
 
 Off by default, and SteinWall does not ask. The public savings counter is paused, so there is currently no reason to turn it on. If you do run `/steinwall:telemetry on`, SteinWall sends one estimated savings number per day and a random install id. Agents cannot turn it on.
