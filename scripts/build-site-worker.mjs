@@ -25,6 +25,7 @@ const shared = {
 };
 // The scanner page: site/scan.js is generated, but committed so the site also works as plain files.
 await build({ ...shared, entryPoints: [join(root, "scripts", "hosted", "scan-page.ts")], outfile: join(site, "scan.js") });
+await build({ ...shared, format: "iife", entryPoints: [join(root, "scripts", "hosted", "calc-page.ts")], outfile: join(site, "calculator.js") });
 
 const files = {};
 for (const entry of readdirSync(site, { recursive: true, withFileTypes: true })) {
